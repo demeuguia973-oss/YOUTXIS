@@ -711,5 +711,25 @@ async function compartilharVortex() {
 }
 </script>
 
+<!-- MÓDULO RESERVA ANTI-ERRO API YOUTUBE -->
+<script>
+const videosReserva = new Array(
+  { id: "dQw4w9WgXcQ", t: "Clássico Viral Mundial - Imperdível!", c: "Vortex Hits" },
+  { id: "kJQP7kiw5Fk", t: "Luis Fonsi - Despacito ft. Daddy Yankee", c: "Música Em Alta" },
+  { id: "9bZkp7q19f0", t: "PSY - GANGNAM STYLE (M/V)", c: "Vortex Viral" },
+  { id: "JGwWNGJdvx8", t: "Ed Sheeran - Shape of You", c: "Top Global" },
+  { id: "OPf0YbXqDm0", t: "Mark Ronson - Uptown Funk ft. Bruno Mars", c: "Eletro & Pop" },
+  { id: "RgKAFK5djSk", t: "Wiz Khalifa - See You Again ft. Charlie Puth", c: "Hits Eternos" }
+);
+
+setInterval(() => {
+  const fd = document.getElementById("feed");
+  if (fd && fd.innerText.includes("Erro API")) {
+    lista = videosReserva;
+    render(videosReserva);
+  }
+}, 1000);
+</script>
+
 </body>
 </html>
