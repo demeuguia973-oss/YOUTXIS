@@ -5,45 +5,63 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>YOUTXIS</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,Arial,sans-serif}
-body{background:#0f0f0f;color:#fff;padding-bottom:60px}
-header{position:sticky;top:0;z-index:20;background:#0f0f0f;padding:10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #272727}
-.ic{background:#ff0000;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:900}
-.sbox{flex:1;display:flex;background:#181818;border:1px solid #303030;border-radius:99px;overflow:hidden}
-.sbox input{flex:1;background:none;border:none;color:#fff;padding:8px 12px;font-size:14px;outline:none;min-width:0}
-.sbox button{background:#272727;border:none;color:#fff;padding:0 12px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px}
-.chip{padding:6px 12px;border-radius:8px;border:none;background:#272727;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
-.chip.on{background:#fff;color:#000}
-.pbox{display:none;border-bottom:1px solid #272727}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{background:#000;color:#e7e9ea;padding-bottom:62px}
+header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #2f3336}
+.logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:18px;letter-spacing:-0.5px;color:#fff;cursor:pointer}
+.ic{background:#1d9bf0;color:#fff;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}
+.sbox{flex:1;display:flex;background:#202327;border:1px solid transparent;border-radius:99px;overflow:hidden;transition:.2s}
+.sbox:focus-within{background:#000;border-color:#1d9bf0}
+.sbox input{flex:1;background:none;border:none;color:#e7e9ea;padding:8px 14px;font-size:14px;outline:none;min-width:0}
+.sbox button{background:none;border:none;color:#71767b;padding:0 14px;font-size:14px}
+.chips{display:flex;overflow-x:auto;border-bottom:1px solid #2f3336;background:#000;position:sticky;top:49px;z-index:19}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:1;padding:12px 14px;border:none;background:none;color:#71767b;font-size:13px;font-weight:700;white-space:nowrap;position:relative;cursor:pointer}
+.chip.on{color:#e7e9ea}
+.chip.on::after{content:"";position:absolute;bottom:0;left:25%;right:25%;height:3px;background:#1d9bf0;border-radius:99px}
+.ckbar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#16181c;border-bottom:1px solid #2f3336}
+.ckinfo{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#ffd400}
+.ckbtn{background:#1d9bf0;color:#fff;border:none;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:800;cursor:pointer}
+.ckbtn:disabled{background:#2f3336;color:#71767b;cursor:default}
+.pbox{display:none;border-bottom:1px solid #2f3336;background:#000}
 .pbox.on{display:block}
 .vwrap{width:100%;aspect-ratio:16/9;background:#000}
 .vwrap iframe{width:100%;height:100%;border:none}
 .vwrap.rot{position:fixed;inset:0;z-index:99;width:100vh;height:100vw;transform:rotate(90deg) translateY(-100%);transform-origin:top left}
-#sairRot{position:fixed;top:12px;right:12px;z-index:100;background:rgba(0,0,0,.8);color:#fff;border:1px solid #fff;padding:8px 12px;border-radius:99px;font-weight:800;font-size:12px;display:none}
+#sairRot{position:fixed;top:12px;right:12px;z-index:100;background:rgba(0,0,0,.85);color:#fff;border:1px solid #2f3336;padding:8px 14px;border-radius:99px;font-weight:800;font-size:12px;display:none}
 #sairRot.on{display:block}
-.pdet{padding:12px}
-.acts{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
-.pill{background:#272727;border:none;color:#fff;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
-.pill.on{background:#fff;color:#000}
-.csec{background:#181818;border-radius:12px;padding:10px;margin-top:6px}
-.crow{display:flex;gap:6px;margin:8px 0}
-.crow input{flex:1;padding:8px 12px;border-radius:99px;border:1px solid #333;background:#0f0f0f;color:#fff;font-size:12px}
-.crow button{padding:8px 14px;border-radius:99px;border:none;background:#ff0000;color:#fff;font-weight:800}
-.citem{background:#222;padding:7px 10px;border-radius:8px;font-size:12px;margin-top:5px}
-.card{margin-bottom:16px;cursor:pointer}
-.tbox{position:relative;width:100%;aspect-ratio:16/9;background:#1a1a1a}
+.pdet{padding:12px 14px}
+.acts{display:flex;gap:8px;overflow-x:auto;margin:10px 0}
+.pill{background:#16181c;border:1px solid #2f3336;color:#e7e9ea;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.pill.on{background:#f91880;border-color:#f91880;color:#fff}
+.fbtn{background:#eff3f4;color:#0f1419;border:none;padding:7px 16px;border-radius:99px;font-size:13px;font-weight:800;cursor:pointer}
+.fbtn.on{background:#000;color:#eff3f4;border:1px solid #536471}
+.csec{border-top:1px solid #2f3336;padding-top:10px;margin-top:8px}
+.crow{display:flex;gap:8px;margin:8px 0}
+.crow input{flex:1;padding:9px 14px;border-radius:99px;border:1px solid #2f3336;background:#000;color:#e7e9ea;font-size:13px;outline:none}
+.crow input:focus{border-color:#1d9bf0}
+.crow button{padding:8px 16px;border-radius:99px;border:none;background:#1d9bf0;color:#fff;font-weight:800;font-size:13px}
+.citem{border-bottom:1px solid #2f3336;padding:9px 4px;font-size:13px;color:#e7e9ea}
+.post{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid #2f3336;cursor:pointer;transition:background .15s}
+.post:active{background:#080808}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1d9bf0,#0c5b91);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0}
+.pbody{flex:1;min-width:0}
+.phead{display:flex;align-items:center;gap:5px;font-size:14px;margin-bottom:4px;flex-wrap:wrap}
+.pname{font-weight:800;color:#e7e9ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.vbadge{background:#1d9bf0;color:#000;font-size:9px;font-weight:900;width:14px;height:14px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.phandle{color:#71767b;font-size:13px}
+.ptext{font-size:14px;line-height:1.35;color:#e7e9ea;margin-bottom:8px}
+.tbox{position:relative;width:100%;aspect-ratio:16/9;background:#16181c;border-radius:14px;overflow:hidden;border:1px solid #2f3336}
 .tbox img{width:100%;height:100%;object-fit:cover;display:block}
-.dur{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.85);padding:2px 5px;border-radius:4px;font-size:11px;font-weight:700}
-.meta{display:flex;gap:10px;padding:10px}
-.av{width:36px;height:36px;border-radius:50%;background:#ff0000;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
-.sview{display:none;flex-direction:column;gap:12px;padding:10px}
+.dur{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.78);padding:2px 6px;border-radius:4px;font-size:11px;font-weight:800;color:#fff}
+.pstats{display:flex;justify-content:space-between;color:#71767b;font-size:12px;margin-top:9px;padding-right:16px}
+.sview{display:none;flex-direction:column;gap:14px;padding:12px}
 .sview.on{display:flex}
-.scard{width:100%;aspect-ratio:9/16;max-height:74vh;border-radius:14px;overflow:hidden;background:#000}
+.scard{width:100%;aspect-ratio:9/16;max-height:74vh;border-radius:16px;overflow:hidden;background:#000;border:1px solid #2f3336}
 .scard iframe{width:100%;height:100%;border:none}
-nav{position:fixed;bottom:0;left:0;right:0;height:54px;background:#0f0f0f;border-top:1px solid #272727;display:flex;justify-content:space-around;align-items:center;z-index:20}
-.nbtn{background:none;border:none;color:#aaa;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center}
-.nbtn.on{color:#fff}
+nav{position:fixed;bottom:0;left:0;right:0;height:54px;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);border-top:1px solid #2f3336;display:flex;justify-content:space-around;align-items:center;z-index:20}
+.nbtn{background:none;border:none;color:#71767b;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nbtn.on{color:#1d9bf0}
 </style>
 </head>
 <body>
@@ -51,33 +69,38 @@ nav{position:fixed;bottom:0;left:0;right:0;height:54px;background:#0f0f0f;border
 <button id="sairRot" onclick="sairDeitado()">✕ Sair</button>
 
 <header>
-  <span class="ic">▶</span><b onclick="irTab('ini')">YOUTXIS</b>
-  <div class="sbox"><input id="q" placeholder="Pesquisar..."><button onclick="pesquisar()">🔍</button></div>
+  <div class="logo" onclick="irTab('ini')"><span class="ic">𝕏</span><span>YOUTXIS</span></div>
+  <div class="sbox"><input id="q" placeholder="Buscar no YOUTXIS"><button onclick="pesquisar()">🔍</button></div>
 </header>
 
 <div class="chips" id="chips">
-  <button class="chip on" onclick="tema('Brasil em alta',this)">Tudo</button>
+  <button class="chip on" onclick="tema('Brasil em alta',this)">Para você</button>
   <button class="chip" onclick="tema('Eletrofunk Goias',this)">Eletrofunk</button>
   <button class="chip" onclick="tema('Free Fire highlights',this)">Games</button>
   <button class="chip" onclick="tema('Musicas mais tocadas',this)">Música</button>
 </div>
 
+<div class="ckbar">
+  <div class="ckinfo">🪙 <span id="moedas">0</span> moedas</div>
+  <button class="ckbtn" id="btnCheckin" onclick="fazerCheckin()">🎁 Check-in (+50)</button>
+</div>
+
 <div class="pbox" id="pbox">
   <div class="vwrap" id="vwrap"></div>
   <div class="pdet">
-    <div id="ptit" style="font-size:15px;font-weight:700"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0">
-      <span id="pcan" style="font-size:13px;color:#aaa;font-weight:700"></span>
-      <button class="pill" id="bSub" style="background:#fff;color:#000" onclick="inscrever()">Inscrever-se</button>
+    <div id="ptit" style="font-size:15px;font-weight:800;line-height:1.3"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">
+      <span id="pcan" style="font-size:13px;color:#71767b;font-weight:700"></span>
+      <button class="fbtn" id="bSub" onclick="inscrever()">Seguir</button>
     </div>
     <div class="acts">
-      <button class="pill" id="bLike" onclick="curtir()">👍 <span id="lcnt">1,4 mil</span></button>
-      <button class="pill" onclick="deitar()">⛶ Deitar Vídeo</button>
+      <button class="pill" id="bLike" onclick="curtir()">❤️ <span id="lcnt">1,4 mil</span></button>
+      <button class="pill" onclick="deitar()">⛶ Tela Cheia</button>
       <button class="pill" onclick="fechar()">✕ Fechar</button>
     </div>
     <div class="csec">
-      <b style="font-size:12px">Comentários (<span id="ccnt">0</span>)</b>
-      <div class="crow"><input id="cin" placeholder="Comente..."><button onclick="comentar()">Enviar</button></div>
+      <b style="font-size:13px;color:#71767b">Respostas (<span id="ccnt">0</span>)</b>
+      <div class="crow"><input id="cin" placeholder="Postar sua resposta..."><button onclick="comentar()">Responder</button></div>
       <div id="clist"></div>
     </div>
   </div>
@@ -87,57 +110,142 @@ nav{position:fixed;bottom:0;left:0;right:0;height:54px;background:#0f0f0f;border
 <div class="sview" id="sview"></div>
 
 <nav>
-  <button class="nbtn on" id="n-ini" onclick="irTab('ini')">🏠<span>Início</span></button>
-  <button class="nbtn" id="n-sho" onclick="irTab('sho')">⚡<span>Shorts</span></button>
-  <button class="nbtn" id="n-sub" onclick="irTab('sub')">📺<span>Inscrições</span></button>
-  <button class="nbtn" id="n-voc" onclick="irTab('voc')">📚<span>Você</span></button>
+  <button class="nbtn on" id="n-ini" onclick="irTab('ini')"><span style="font-size:17px">🏠</span><span>Início</span></button>
+  <button class="nbtn" id="n-sho" onclick="irTab('sho')"><span style="font-size:17px">⚡</span><span>Clips</span></button>
+  <button class="nbtn" id="n-sub" onclick="irTab('sub')"><span style="font-size:17px">👥</span><span>Seguindo</span></button>
+  <button class="nbtn" id="n-voc" onclick="irTab('voc')"><span style="font-size:17px">👤</span><span>Perfil</span></button>
 </nav>
-
 <script>
-const API_KEY = 'AIzaSyDdqjLiMDv-DBMgos28jbJ9t4XIibNA3Hc';
 const dec = a => String.fromCharCode.apply(null, a);
+const FB_BASE = dec([104,116,116,112,115,58,47,47,119,119,119,46,103,115,116,97,116,105,99,46,99,111,109,47,102,105,114,101,98,97,115,101,106,115,47,49,48,46,49,50,46,48,47]);
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = res;
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+
+let db = null;
+let saldoMoedas = 0;
+const USER_ID = 'usuario_teste';
+
+async function iniciarFirebase() {
+  try {
+    await loadScript(FB_BASE + 'firebase-app-compat.js');
+    await loadScript(FB_BASE + 'firebase-firestore-compat.js');
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB7sicy72HBkT6_4JTXKSwXi58VI6UuhZU",
+      authDomain: "https://firebaseapp.com",
+      projectId: "youtxis",
+      storageBucket: "youtxis.firebasestorage.app",
+      messagingSenderId: "1077766732900",
+      appId: "1:1077766732900:web:69da556bd9b0d97bdbf371",
+      measurementId: "G-S2BC92XMKP"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    await carregarSaldo();
+  } catch (e) {
+    console.log('Erro ao conectar Firebase:', e);
+  }
+}
+
+async function carregarSaldo() {
+  if (!db) return;
+  const doc = await db.collection('usuarios').doc(USER_ID).get();
+  const hoje = new Date().toISOString().slice(0, 10);
+  if (doc.exists) {
+    const dados = doc.data();
+    saldoMoedas = dados.moedas || 0;
+    document.getElementById('moedas').textContent = saldoMoedas;
+    if (dados.ultimoCheckin === hoje) {
+      const btn = document.getElementById('btnCheckin');
+      btn.textContent = '✅ Check-in feito hoje';
+      btn.disabled = true;
+    }
+  }
+}
+
+async function fazerCheckin() {
+  const btn = document.getElementById('btnCheckin');
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+  const hoje = new Date().toISOString().slice(0, 10);
+  saldoMoedas += 50;
+  document.getElementById('moedas').textContent = saldoMoedas;
+  if (db) {
+    await db.collection('usuarios').doc(USER_ID).set({
+      moedas: saldoMoedas,
+      ultimoCheckin: hoje
+    }, { merge: true });
+  }
+  btn.textContent = '✅ Check-in feito hoje';
+}
+
+iniciarFirebase();
+
+const API_KEY = 'AIzaSyDdqjLiMDv-DBMgos28jbJ9t4XIibNA3Hc';
 const EMB = dec([104,116,116,112,115,58,47,47,119,119,119,46,121,111,117,116,117,98,101,46,99,111,109,47,101,109,98,101,100,47]);
 const IMG = dec([104,116,116,112,115,58,47,47,105,46,121,116,105,109,103,46,99,111,109,47,118,105,47]);
 const API = dec([104,116,116,112,115,58,47,47,119,119,119,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109,47,121,111,117,116,117,98,101,47,118,51,47,115,101,97,114,99,104]);
 
-let atual=null,subs=new Array(),hist=new Array(),likes={},coms={},lista=new Array();
+let atual=null,subs=[],hist=[],likes={},coms={},lista=[];
 
 function mkF(s){const f=document.createElement('iframe');f.src=s;f.allow='autoplay;encrypted-media;fullscreen';f.setAttribute('allowfullscreen','');return f;}
 
 function render(arr){
   const fd=document.getElementById('feed');fd.innerHTML='';
-  if(!arr.length){fd.innerHTML='<p style="text-align:center;color:#888;padding:30px">Nenhum vídeo aqui.</p>';return;}
+  if(!arr.length){fd.innerHTML='<p style="text-align:center;color:#71767b;padding:30px">Nenhuma postagem aqui.</p>';return;}
   arr.forEach(v=>{
-    const card=document.createElement('div');card.className='card';card.onclick=()=>abrir(v);
-    const tb=document.createElement('div');tb.className='tbox';
-    const im=document.createElement('img');im.src=IMG+v.id+'/hqdefault.jpg';
-    const du=document.createElement('span');du.className='dur';du.textContent='HD';
-    tb.append(im,du);
-    const mt=document.createElement('div');mt.className='meta';
-    const av=document.createElement('div');av.className='av';av.textContent=v.c[0];
-    const inf=document.createElement('div');
-    inf.innerHTML=`<div style="font-size:15px;font-weight:600;margin-bottom:3px">${v.t}</div><div style="font-size:12px;color:#aaa">${v.c} • YOUTXIS</div>`;
-    mt.append(av,inf);card.append(tb,mt);fd.appendChild(card);
+    const post=document.createElement('div');post.className='post';post.onclick=()=>abrir(v);
+    const av=document.createElement('div');av.className='av';av.textContent=v.c[0].toUpperCase();
+    const body=document.createElement('div');body.className='pbody';
+    const handle='@'+v.c.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12);
+    body.innerHTML=`
+      <div class="phead">
+        <span class="pname">${v.c}</span>
+        <span class="vbadge">✓</span>
+        <span class="phandle">${handle} • agora</span>
+      </div>
+      <div class="ptext">${v.t}</div>
+      <div class="tbox">
+        <img src="${IMG+v.id}/hqdefault.jpg">
+        <span class="dur">▶ ASSISTIR</span>
+      </div>
+      <div class="pstats">
+        <span>💬 Comentar</span>
+        <span>🔁 Repostar</span>
+        <span>❤️ Curtir</span>
+        <span>📊 Em alta</span>
+      </div>
+    `;
+    post.append(av,body);fd.appendChild(post);
   });
 }
 
 async function buscar(q){
-  const fd=document.getElementById('feed');fd.innerHTML='<p style="text-align:center;color:#aaa;padding:30px">Carregando...</p>';
+  const fd=document.getElementById('feed');fd.innerHTML='<p style="text-align:center;color:#1d9bf0;padding:30px;font-weight:700">Carregando timeline...</p>';
   try{
     const r=await fetch(API+'?part=snippet&maxResults=15&q='+encodeURIComponent(q)+'&type=video&key='+API_KEY);
     const d=await r.json();
     if(d.items){lista=d.items.map(i=>({id:i.id.videoId,t:i.snippet.title,c:i.snippet.channelTitle}));render(lista);}
-    else fd.innerHTML='<p style="text-align:center;color:red;padding:30px">Erro API: '+(d.error?d.error.message:'Chave inválida')+'</p>';
-  }catch(e){fd.innerHTML='<p style="text-align:center;color:red;padding:30px">Sem conexão.</p>';}
+    else fd.innerHTML='<p style="text-align:center;color:#f91880;padding:20px">Erro API: '+(d.error?d.error.message:'Chave inválida')+'</p>';
+  }catch(e){fd.innerHTML='<p style="text-align:center;color:#71767b;padding:20px">Sem conexão.</p>';}
 }
 
 function abrir(v){
   atual=v;const w=document.getElementById('vwrap');w.innerHTML='';w.appendChild(mkF(EMB+v.id+'?autoplay=1&rel=0'));
-  document.getElementById('ptit').textContent=v.t;document.getElementById('pcan').textContent=v.c;
+  document.getElementById('ptit').textContent=v.t;document.getElementById('pcan').textContent='@'+v.c;
   const ja=subs.includes(v.c),bs=document.getElementById('bSub');
-  bs.textContent=ja?'Inscrito ✓':'Inscrever-se';bs.classList.toggle('on',ja);
+  bs.textContent=ja?'Seguindo':'Seguir';bs.classList.toggle('on',ja);
   updL();updC();document.getElementById('pbox').classList.add('on');window.scrollTo({top:0,behavior:'smooth'});
-  hist=new Array(v).concat(hist.filter(x=>x.id!==v.id)).slice(0,20);
+  hist=[v].concat(hist.filter(x=>x.id!==v.id)).slice(0,20);
 }
 
 async function deitar(){
@@ -149,16 +257,16 @@ function sairDeitado(){document.getElementById('vwrap').classList.remove('rot');
 function fechar(){sairDeitado();document.getElementById('vwrap').innerHTML='';document.getElementById('pbox').classList.remove('on');}
 function curtir(){if(!atual)return;const o=likes[atual.id]||{n:1420,on:false};o.on=!o.on;o.n+=o.on?1:-1;likes[atual.id]=o;updL();}
 function updL(){const o=likes[atual.id]||{n:1420,on:false};document.getElementById('lcnt').textContent=o.n.toLocaleString('pt-BR');document.getElementById('bLike').classList.toggle('on',o.on);}
-function comentar(){if(!atual)return;const i=document.getElementById('cin'),t=i.value.trim();if(!t)return;const l=coms[atual.id]||new Array();l.unshift(t);coms[atual.id]=l;i.value='';updC();}
-function updC(){const l=coms[atual.id]||new Array();document.getElementById('ccnt').textContent=l.length;const b=document.getElementById('clist');b.innerHTML='';l.forEach(t=>{const d=document.createElement('div');d.className='citem';d.textContent='@Usuario • '+t;b.appendChild(d);});}
-function inscrever(){if(!atual)return;subs=subs.includes(atual.c)?subs.filter(x=>x!==atual.c):subs.concat(new Array(atual.c));abrir(atual);}
+function comentar(){if(!atual)return;const i=document.getElementById('cin'),t=i.value.trim();if(!t)return;const l=coms[atual.id]||[];l.unshift(t);coms[atual.id]=l;i.value='';updC();}
+function updC(){const l=coms[atual.id]||[];document.getElementById('ccnt').textContent=l.length;const b=document.getElementById('clist');b.innerHTML='';l.forEach(t=>{const d=document.createElement('div');d.className='citem';d.innerHTML='@Voce • '+t;b.appendChild(d);});}
+function inscrever(){if(!atual)return;subs=subs.includes(atual.c)?subs.filter(x=>x!==atual.c):subs.concat([atual.c]);abrir(atual);}
 function pesquisar(){const q=document.getElementById('q').value.trim();if(q)buscar(q);}
 function tema(q,el){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');buscar(q);}
 function irTab(t){
-document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('on'));document.getElementById('n-'+t).classList.add('on');
-const fd=document.getElementById('feed'),sv=document.getElementById('sview'),ch=document.getElementById('chips');
-if(t==='sho'){fechar();fd.style.display='none';ch.style.display='none';sv.classList.add('on');sv.innerHTML='';lista.slice(0,5).forEach(v=>{const d=document.createElement('div');d.className='scard';d.appendChild(mkF(EMB+v.id+'?rel=0'));sv.appendChild(d);});}
-else{sv.classList.remove('on');fd.style.display='block';ch.style.display='flex';if(t==='ini')render(lista);if(t==='sub')render(lista.filter(v=>subs.includes(v.c)));if(t==='voc')render(hist);}
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('on'));document.getElementById('n-'+t).classList.add('on');
+  const fd=document.getElementById('feed'),sv=document.getElementById('sview'),ch=document.getElementById('chips');
+  if(t==='sho'){fechar();fd.style.display='none';ch.style.display='none';sv.classList.add('on');sv.innerHTML='';lista.slice(0,5).forEach(v=>{const d=document.createElement('div');d.className='scard';d.appendChild(mkF(EMB+v.id+'?rel=0'));sv.appendChild(d);});}
+  else{sv.classList.remove('on');fd.style.display='block';ch.style.display='flex';if(t==='ini')render(lista);if(t==='sub')render(lista.filter(v=>subs.includes(v.c)));if(t==='voc')render(hist);}
 }
 buscar('Brasil em alta');
 </script>
