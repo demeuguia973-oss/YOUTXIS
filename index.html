@@ -334,13 +334,11 @@ function fecharLoja() {
   document.getElementById("modalLoja").style.display = "none";
 }
 async function ganharBonusAnuncio() {
-  const user = firebase.auth().currentUser;
-  if (!user) return alert("Entre na sua conta primeiro!");
 window.open("https://" + "shrinki.cc/rDcRR6Q", "_blank");
   saldoMoedas += 200;
   document.getElementById("moedas").innerText = saldoMoedas;
 
-  await db.collection("usuarios").doc(user.uid).update({
+  await db.collection("usuarios").doc(USER_ID).set({
     moedas: saldoMoedas
   });
 
@@ -441,4 +439,4 @@ function abrirMeuCanal() {
 </script>
 
 </body>
-</html>
+  </html>
