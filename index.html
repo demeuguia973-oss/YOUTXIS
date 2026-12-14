@@ -130,16 +130,94 @@ async function iniciarFirebase(){
       apiKey:"AIzaSyB7sicy72HBkT6_4JTXKSwXi58VI6UuhZU",
       authDomain:"https://firebaseapp.com",
       projectId:"youtxis",
-document.getElementById('ptit').textContent=v.t;document.getElementById('pcan').textContent='@'+v.c;
-const ja=subs.includes(v.c),bs=document.getElementById('bSub');
-bs.textContent=ja?'Seguindo':'Seguir';bs.classList.toggle('on',ja);
-updL();updC();document.getElementById('pbox').classList.add('on');window.scrollTo({top:0,behavior:'smooth'});
-hist=[v].concat(hist.filter(x=>x.id!==v.id)).slice(0,20);
+      storageBucket:"youtxis.firebasestorage.app",
+      messagingSenderId:"1077766732900",
+      appId:"1:1077766732900:web:69da556bd9b0d97bdbf371",
+      measurementId:"G-S2BC92XMKP"
+    });
+    db=firebase.firestore();auth=firebase.auth();
+    auth.onAuthStateChanged(async(user)=>{
+      const btn=document.getElementById('btnAuth');
+      if(user){
+        currentUserId=user.uid;currentUserName=user.displayName?user.displayName.split(' ')[0]:'Conta';
+        btn.classList.add('logado');btn.innerHTML=`<img src="${user.photoURL||''}"><span>${currentUserName}</span>`;
+      }else{
+        currentUserId='usuario_teste';currentUserName='Você';btn.classList.remove('logado');btn.innerHTML='Entrar';
+      }
+      await carregarSaldo();
+    });
+  }catch(e){console.log('Erro Firebase:',e);}
+}
+async function gerenciarLogin(){
+  if(!auth)return mostrarAviso('Aguarde carregar...');
+  if(auth.currentUser){
+    if(confirm('Sair da conta '+auth.currentUser.email+'?')){await auth.signOut();mostrarAviso('Você saiu da conta.');}
+  }else{
+    try{const provider=new firebase.auth.GoogleAuthProvider();await auth.signInWithPopup(provider);mostrarAviso('✅ Conta oficial conectada!');}
+    catch(err){mostrarAviso('Erro: '+err.message);}
+  }
+}
+async function carregarSaldo(){
+  if(!db)return;
+  const doc=await db.collection('usuarios').doc(currentUserId).get();
+  const hoje=new Date().toISOString().slice(0,10);const btn=document.getElementById('btnCheckin');
+  if(doc.exists){
+    const dados=doc.data();saldoMoedas=dados.moedas||0;document.getElementById('moedas').textContent=saldoMoedas;
+    if(dados.ultimoCheckin===hoje){btn.textContent='✅ Check-in feito hoje';btn.disabled=true;}
+    else{btn.textContent='🎁 Check-in (+50)';btn.disabled=false;}
+  }else{saldoMoedas=0;document.getElementById('moedas').textContent='0';btn.textContent='🎁 Check-in (+50)';btn.disabled=false;}
+}
+async function somarMoedasNoBanco(qtd,marcarCheckinHoje=false){
+  saldoMoedas+=qtd;document.getElementById('moedas').textContent=saldoMoedas;
+  if(db){
+    const payload={moedas:saldoMoedas,nome:auth&&auth.currentUser?auth.currentUser.displayName:'Visitante',email:auth&&auth.currentUser?auth.currentUser.email:''};
+    if(marcarCheckinHoje)payload.ultimoCheckin=new Date().toISOString().slice(0,10);
+    await db.collection('usuarios').doc(currentUserId).set(payload,{merge:true});
+  }
+}
+async function fazerCheckin(){
+  const btn=document.getElementById('btnCheckin');btn.disabled=true;btn.textContent='Salvando...';
+  await somarMoedasNoBanco(50,true);btn.textContent='✅ Check-in feito hoje';mostrarAviso('🪙 +50 moedas do check-in diário!');
+}
+iniciarFirebase();
+const API_KEY='AIzaSyDdqjLiMDv-DBMgos28jbJ9t4XIibNA3Hc';
+const EMB=dec([104,116,116,112,115,58,47,47,119,119,119,46,121,111,117,116,117,98,101,46,99,111,109,47,101,109,98,101,100,47]);
+const IMG=dec([104,116,116,112,115,58,47,47,105,46,121,116,105,109,103,46,99,111,109,47,118,105,47]);
+const API=dec([104,116,116,112,115,58,47,47,119,119,119,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109,47,121,111,117,116,117,98,101,47,118,51,47,115,101,97,114,99,104]);
+let atual=null,subs=[],hist=[],likes={},coms={},lista=[];
+function mkF(s){const f=document.createElement('iframe');f.src=s;f.allow='autoplay;encrypted-media;fullscreen';f.setAttribute('allowfullscreen','');return f;}
+function render(arr){
+  const fd=document.getElementById('feed');fd.innerHTML='';
+  if(!arr.length){fd.innerHTML='<p style="text-align:center;color:#71767b;padding:30px">Nenhuma postagem aqui.</p>';return;}
+  arr.forEach(v=>{
+    const post=document.createElement('div');post.className='post';post.onclick=()=>abrir(v);
+    const av=document.createElement('div');av.className='av';av.textContent=v.c[0].toUpperCase();
+    const body=document.createElement('div');body.className='pbody';
+    const handle='@'+v.c.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12);
+    body.innerHTML=`<div class="phead"><span class="pname">${v.c}</span><span class="vbadge">✓</span><span class="phandle">${handle} • agora</span></div><div class="ptext">${v.t}</div><div class="tbox"><img src="${IMG+v.id}/hqdefault.jpg"><span class="dur">▶ ASSISTIR</span></div><div class="pstats"><span>💬 Comentar</span><span>🔁 Repostar</span><span>❤️ Curtir</span><span>📊 Em alta</span></div>`;
+    post.append(av,body);fd.appendChild(post);
+  });
+}
+async function buscar(q){
+  const fd=document.getElementById('feed');fd.innerHTML='<p style="text-align:center;color:#1d9bf0;padding:30px;font-weight:700">Carregando timeline...</p>';
+  try{
+    const r=await fetch(API+'?part=snippet&maxResults=15&q='+encodeURIComponent(q)+'&type=video&key='+API_KEY);
+    const d=await r.json();
+    if(d.items){lista=d.items.map(i=>({id:i.id.videoId,t:i.snippet.title,c:i.snippet.channelTitle}));render(lista);}
+    else fd.innerHTML='<p style="text-align:center;color:#f91880;padding:20px">Erro API: '+(d.error?d.error.message:'Chave inválida')+'</p>';
+  }catch(e){fd.innerHTML='<p style="text-align:center;color:#71767b;padding:20px">Sem conexão.</p>';}
+}
+function abrir(v){
+  atual=v;const w=document.getElementById('vwrap');w.innerHTML='';w.appendChild(mkF(EMB+v.id+'?autoplay=1&rel=0'));
+  document.getElementById('ptit').textContent=v.t;document.getElementById('pcan').textContent='@'+v.c;
+  const ja=subs.includes(v.c),bs=document.getElementById('bSub');bs.textContent=ja?'Seguindo':'Seguir';bs.classList.toggle('on',ja);
+  updL();updC();document.getElementById('pbox').classList.add('on');window.scrollTo({top:0,behavior:'smooth'});
+  hist=[v].concat(hist.filter(x=>x.id!==v.id)).slice(0,20);
 }
 async function deitar(){
-const w=document.getElementById('vwrap');
-try{if(!document.fullscreenElement){await w.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{});return;}}catch(e){}
-w.classList.add('rot');document.getElementById('sairRot').classList.add('on');
+  const w=document.getElementById('vwrap');
+  try{if(!document.fullscreenElement){await w.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{});return;}}catch(e){}
+  w.classList.add('rot');document.getElementById('sairRot').classList.add('on');
 }
 function sairDeitado(){document.getElementById('vwrap').classList.remove('rot');document.getElementById('sairRot').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
 function fechar(){sairDeitado();document.getElementById('vwrap').innerHTML='';document.getElementById('pbox').classList.remove('on');}
@@ -151,19 +229,19 @@ function inscrever(){if(!atual)return;subs=subs.includes(atual.c)?subs.filter(x=
 function pesquisar(){const q=document.getElementById('q').value.trim();if(q)buscar(q);}
 function tema(q,el){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');buscar(q);}
 function irTab(t){
-document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('on'));document.getElementById('n-'+t).classList.add('on');
-const fd=document.getElementById('feed'),sv=document.getElementById('sview'),ch=document.getElementById('chips');
-if(t==='sho'){fechar();fd.style.display='none';ch.style.display='none';sv.classList.add('on');sv.innerHTML='';lista.slice(0,5).forEach(v=>{const d=document.createElement('div');d.className='scard';d.appendChild(mkF(EMB+v.id+'?rel=0'));sv.appendChild(d);});}
-else{sv.classList.remove('on');fd.style.display='block';ch.style.display='flex';if(t==='ini')render(lista);if(t==='sub')render(lista.filter(v=>subs.includes(v.c)));if(t==='voc')render(hist);}
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('on'));document.getElementById('n-'+t).classList.add('on');
+  const fd=document.getElementById('feed'),sv=document.getElementById('sview'),ch=document.getElementById('chips');
+  if(t==='sho'){fechar();fd.style.display='none';ch.style.display='none';sv.classList.add('on');sv.innerHTML='';lista.slice(0,5).forEach(v=>{const d=document.createElement('div');d.className='scard';d.appendChild(mkF(EMB+v.id+'?rel=0'));sv.appendChild(d);});}
+  else{sv.classList.remove('on');fd.style.display='block';ch.style.display='flex';if(t==='ini')render(lista);if(t==='sub')render(lista.filter(v=>subs.includes(v.c)));if(t==='voc')render(hist);}
 }
 buscar('Brasil em alta');
 const btnBonus=document.createElement('button');
 btnBonus.innerHTML='🎁 Ganhar +50 Moedas';
 btnBonus.style.cssText='position:fixed;bottom:75px;right:15px;z-index:9999;background:#28a745;color:#fff;border:none;padding:12px 16px;border-radius:50px;font-weight:bold;box-shadow:0 4px 10px rgba(0,0,0,0.4);cursor:pointer;';
 btnBonus.onclick=async function(){
-window.open("https://uplcm.com/4/12488847","_blank");
-await somarMoedasNoBanco(50,false);
-mostrarAviso("🎉 Parabéns! +50 moedas adicionadas ao seu saldo!");
+  window.open("https://uplcm.com/4/12488847","_blank");
+  await somarMoedasNoBanco(50,false);
+  mostrarAviso("🎉 Parabéns! +50 moedas adicionadas ao seu saldo!");
 };
 document.body.appendChild(btnBonus);
 </script>
