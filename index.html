@@ -83,7 +83,8 @@ nav{position:fixed;bottom:0;left:0;right:0;height:54px;background:rgba(0,0,0,.92
 <div class="ckbar">
   <div class="ckinfo">🪙 <span id="moedas">0</span> VORTEX GOLDS</div>
   <button class="ckbtn" id="btnCheckin" onclick="fazerCheckin()">🎁 Check-in (+100)</button>
-  <button onclick="abrirLoja()" style="background:#f59e0b;color:#000;border:none;padding:6px 12px;border-radius:20px;font-weight:bold;cursor:pointer;margin-left:6px;">🛒 Loja</button>
+  <button onclick="abrirLoja()" style="background:#f59e0b;color:#000;border:none;padding:6px 12px;border-radius:20px;font-weight:bold;cursor:pointer;margin-left:6px;">🛒 Loja</button><button onclick="abrirPostar()" style="background:#1d9bf0;color:#fff;border:none;padding:6px 12px;border-radius:20px;font-weight:bold;cursor:pointer;margin-left:6px;">+ Postar</button>
+
   
 </div>
 
@@ -115,7 +116,7 @@ nav{position:fixed;bottom:0;left:0;right:0;height:54px;background:rgba(0,0,0,.92
   <button class="nbtn on" id="n-ini" onclick="irTab('ini')"><span style="font-size:17px">🏠</span><span>Início</span></button>
   <button class="nbtn" id="n-sho" onclick="irTab('sho')"><span style="font-size:17px">⚡</span><span>Clips</span></button>
   <button class="nbtn" id="n-sub" onclick="irTab('sub')"><span style="font-size:17px">👥</span><span>Seguindo</span></button>
-  <button class="nbtn" id="n-voc" onclick="irTab('voc')"><span style="font-size:17px">👤</span><span>Perfil</span></button>
+  <button class="nbtn" id="n-voc" onclick="abrirMeuCanal()"><span style="font-size:17px">👤</span><span>Perfil</span></button>
 </nav>
 <script>
 const dec = a => String.fromCharCode.apply(null, a);
@@ -299,6 +300,30 @@ buscar('mundo inteiro em alta');
     </div>
   </div>
 </div>
+<!-- JANELA DE POSTAR VÍDEO -->
+<div id="modalPostar" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#16181c; border:1px solid #2f3336; border-radius:16px; width:88%; max-width:360px; padding:18px; color:#fff;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <strong>🎬 Publicar no VORTEX</strong>
+      <button onclick="fecharPostar()" style="background:none; border:none; color:#71767b; font-size:20px;">✕</button>
+    </div>
+    <input id="tituloVideo" type="text" placeholder="Título do seu vídeo..." style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #2f3336; background:#000; color:#fff; box-sizing:border-box;">
+    <input id="linkVideo" type="text" placeholder="Cole o link do vídeo (YouTube/Shorts)..." style="width:100%; padding:10px; margin-bottom:12px; border-radius:8px; border:1px solid #2f3336; background:#000; color:#fff; box-sizing:border-box;">
+    <button onclick="publicarVideo()" style="width:100%; background:#1d9bf0; color:#fff; border:none; padding:10px; border-radius:10px; font-weight:bold;">Publicar (+50 🪙)</button>
+  </div>
+</div>
+
+<!-- JANELA DO CANAL / PERFIL DO CRIADOR -->
+<div id="modalCanal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#000; z-index:9999; overflow-y:auto; padding:16px; box-sizing:border-box; color:#fff;">
+  <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2f3336; padding-bottom:12px; margin-bottom:14px;">
+    <div>
+      <h2 id="canalNome" style="margin:0; font-size:18px;">Canal</h2>
+      <small id="canalQtd" style="color:#71767b;">0 vídeos publicados</small>
+    </div>
+    <button onclick="fecharCanal()" style="background:#2f3336; color:#fff; border:none; padding:6px 12px; border-radius:8px;">Voltar</button>
+  </div>
+  <div id="listaVideosCanal"></div>
+</div>
 
 <script>
 function abrirLoja() {
@@ -340,6 +365,81 @@ async function comprarItem(item, preco) {
   alert("Item desbloqueado com sucesso!");
   fecharLoja();
 }
+function abrirPostar() { document.getElementById("modalPostar").style.display = "flex"; }
+function fecharPostar() { document.getElementById("modalPostar").style.display = "none"; }
+function fecharCanal() { document.getElementById("modalCanal").style.display = "none"; }
+
+function pegarIdYoutube(url) {
+  const reg = /(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+  const match = url.match(reg);
+  return match ? match[1] : null;
+}
+
+async function publicarVideo() {
+  const user = firebase.auth().currentUser;
+  if (!user) return alert("Entre na sua conta primeiro!");
+
+  const titulo = document.getElementById("tituloVideo").value.trim();
+  const link = document.getElementById("linkVideo").value.trim();
+  const videoId = pegarIdYoutube(link);
+
+  if (!titulo || !videoId) return alert("Digite um título e cole um link válido do YouTube ou Shorts!");
+
+  const nomeAutor = user.displayName || user.email.split("@")[0];
+
+  await db.collection("videos_vortex").add({
+    titulo: titulo,
+    videoId: videoId,
+    autorId: user.uid,
+    autorNome: nomeAutor,
+    criadoEm: Date.now()
+  });
+
+  saldoMoedas += 50;
+  document.getElementById("moedas").innerText = saldoMoedas;
+  await db.collection("usuarios").doc(user.uid).update({ moedas: saldoMoedas });
+
+  document.getElementById("tituloVideo").value = "";
+  document.getElementById("linkVideo").value = "";
+  fecharPostar();
+  alert("Vídeo publicado no seu canal! Você ganhou +50 VORTEX GOLDS!");
+  abrirCanal(user.uid, nomeAutor);
+}
+
+async function abrirCanal(uid, nome) {
+  document.getElementById("modalCanal").style.display = "block";
+  document.getElementById("canalNome").innerText = "📺 " + nome;
+  const lista = document.getElementById("listaVideosCanal");
+  lista.innerHTML = "<p style='color:#71767b;'>Carregando vídeos...</p>";
+
+  const snap = await db.collection("videos_vortex").where("autorId", "==", uid).get();
+  document.getElementById("canalQtd").innerText = snap.size + " vídeo(s) publicado(s)";
+  lista.innerHTML = "";
+
+  if (snap.empty) {
+    lista.innerHTML = "<p style='color:#71767b;'>Nenhum vídeo postado neste canal ainda.</p>";
+    return;
+  }
+
+  snap.forEach(doc => {
+    const v = doc.data();
+    const urlEmbed = "https://www.youtube.com/embed/" + v.videoId;
+    lista.innerHTML += `
+      <div style="margin-bottom:18px; border-bottom:1px solid #222; padding-bottom:12px;">
+        <iframe width="100%" height="200" src="${urlEmbed}" frameborder="0" allowfullscreen style="border-radius:10px;"></iframe>
+        <strong style="display:block; margin-top:6px; font-size:15px;">${v.titulo}</strong>
+        <small style="color:#1d9bf0;">Postado por ${v.autorNome}</small>
+      </div>
+    `;
+  });
+}
+function abrirMeuCanal() {
+  const u = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth().currentUser : null;
+  const uid = u ? u.uid : USER_ID;
+  const nome = u ? (u.displayName || u.email.split("@")[0]) : "Rhuan Salim";
+  abrirCanal(uid, nome);
+}
+
 </script>
 
 </body>
