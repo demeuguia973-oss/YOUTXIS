@@ -268,7 +268,16 @@ function irTab(t){
   if(t==='sho'){fechar();fd.style.display='none';ch.style.display='none';sv.classList.add('on');sv.innerHTML='';lista.slice(0,5).forEach(v=>{const d=document.createElement('div');d.className='scard';d.appendChild(mkF(EMB+v.id+'?rel=0'));sv.appendChild(d);});}
   else{sv.classList.remove('on');fd.style.display='block';ch.style.display='flex';if(t==='ini')render(lista);if(t==='sub')render(lista.filter(v=>subs.includes(v.c)));if(t==='voc')render(hist);}
 }
-buscar('Brasil em alta');
+buscar('Brasil em alta');// Botão flutuante de Bônus Monetag
+const btnBonus = document.createElement('button');
+btnBonus.innerHTML = '🎁 Ganhar +50 Moedas';
+btnBonus.style.cssText = 'position:fixed;bottom:75px;right:15px;z-index:9999;background:#28a745;color:#fff;border:none;padding:12px 16px;border-radius:50px;font-weight:bold;box-shadow:0 4px 10px rgba(0,0,0,0.4);cursor:pointer;';
+btnBonus.onclick = function() {
+  window.open("https://uplcm.com/4/12488847", "_blank");
+  alert("Parabéns! Você ganhou +50 moedas no YOUTXIS!");
+};
+document.body.appendChild(btnBonus);
+
 </script>
 </body>
 </html>
