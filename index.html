@@ -126,6 +126,38 @@ async function iniciarFirebase(){
     await loadScript(FB_BASE+'firebase-app-compat.js');
     await loadScript(FB_BASE+'firebase-auth-compat.js');
     await loadScript(FB_BASE+'firebase-firestore-compat.js');
+    firebase.initializeApp({
+      apiKey:"AIzaSyB7sicy72HBkT6_4JTXKSwXi58VI6UuhZU",
+      authDomain:["youtxis","firebaseapp","com"].join("."),
+      projectId:"youtxis",
+      storageBucket:"youtxis.firebasestorage.app",
+      messagingSenderId:"1077766732900",
+      appId:"1:1077766732900:web:69da556bd9b0d97bdbf371",
+      measurementId:"G-S2BC92XMKP"
+    });
+    db=firebase.firestore();auth=firebase.auth();
+    auth.onAuthStateChanged(async(user)=>{
+      const btn=document.getElementById('btnAuth');
+      if(user){
+        currentUserId=user.uid;currentUserName=user.displayName?user.displayName.split(' ')[0]:'Conta';
+        btn.classList.add('logado');btn.innerHTML=`<img src="${user.photoURL||''}"><span>${currentUserName}</span>`;
+      }else{
+        currentUserId='usuario_teste';currentUserName='Você';btn.classList.remove('logado');btn.innerHTML='Entrar';
+      }
+      await carregarSaldo();
+    });
+  }catch(e){console.log('Erro Firebase:',e);}
+}
+async function gerenciarLogin(){
+  if(!auth)return mostrarAviso('Aguarde carregar...');
+  if(auth.currentUser){
+    if(confirm('Sair da conta '+auth.currentUser.email+'?')){await auth.signOut();mostrarAviso('Você saiu da conta.');}
+  }else{
+    try{const provider=new firebase.auth.GoogleAuthProvider();await auth.signInWithRedirect(provider);}
+    catch(err){mostrarAviso('Erro: '+err.message);}
+  }
+}
+async function carregarSaldo(){
 
   if(!db)return;
   const doc=await db.collection('usuarios').doc(currentUserId).get();
