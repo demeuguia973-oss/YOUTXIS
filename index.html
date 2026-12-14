@@ -83,6 +83,8 @@ nav{position:fixed;bottom:0;left:0;right:0;height:54px;background:rgba(0,0,0,.92
 <div class="ckbar">
   <div class="ckinfo">🪙 <span id="moedas">0</span> VORTEX GOLDS</div>
   <button class="ckbtn" id="btnCheckin" onclick="fazerCheckin()">🎁 Check-in (+100)</button>
+  <button onclick="abrirLoja()" style="background:#f59e0b;color:#000;border:none;padding:6px 12px;border-radius:20px;font-weight:bold;cursor:pointer;margin-left:6px;">🛒 Loja</button>
+  
 </div>
 
 <div class="pbox" id="pbox">
@@ -270,5 +272,57 @@ function irTab(t){
 }
 buscar('mundo inteiro em alta');
 </script>
+<!-- JANELA DA LOJA VIP -->
+<div id="modalLoja" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:#16181c; border:1px solid #2f3336; border-radius:16px; width:88%; max-width:360px; padding:18px; color:#fff;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <strong style="font-size:17px;">🛒 Loja VORTEX GOLDS</strong>
+      <button onclick="fecharLoja()" style="background:none; border:none; color:#71767b; font-size:20px; cursor:pointer;">✕</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #2f3336;">
+      <div><strong>✔ Selo Verificado</strong><br><small style="color:#71767b;">Ícone azul no perfil</small></div>
+      <button onclick="comprarItem('selo', 300)" style="background:#1d9bf0; color:#fff; border:none; padding:6px 12px; border-radius:12px; font-weight:bold;">300 🪙</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #2f3336;">
+      <div><strong style="color:#ffd700;">✨ Nome Dourado</strong><br><small style="color:#71767b;">Destaque dourado</small></div>
+      <button onclick="comprarItem('dourado', 200)" style="background:#1d9bf0; color:#fff; border:none; padding:6px 12px; border-radius:12px; font-weight:bold;">200 🪙</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0;">
+      <div><strong style="color:#00e676;">🔥 Moldura Neon</strong><br><small style="color:#71767b;">Borda verde VIP</small></div>
+      <button onclick="comprarItem('moldura', 150)" style="background:#1d9bf0; color:#fff; border:none; padding:6px 12px; border-radius:12px; font-weight:bold;">150 🪙</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function abrirLoja() {
+  document.getElementById("modalLoja").style.display = "flex";
+}
+
+function fecharLoja() {
+  document.getElementById("modalLoja").style.display = "none";
+}
+
+async function comprarItem(item, preco) {
+  const user = firebase.auth().currentUser;
+  if (!user) return alert("Entre na sua conta primeiro!");
+  if (saldoMoedas < preco) return alert("Saldo insuficiente! Você precisa de " + preco + " VORTEX GOLDS.");
+
+  saldoMoedas -= preco;
+  document.getElementById("moedas").innerText = saldoMoedas;
+
+  await db.collection("usuarios").doc(user.uid).update({
+    moedas: saldoMoedas,
+    [`item_${item}`]: true
+  });
+
+  alert("Item desbloqueado com sucesso!");
+  fecharLoja();
+}
+</script>
+
 </body>
 </html>
