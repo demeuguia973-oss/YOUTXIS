@@ -442,5 +442,274 @@ function abrirMeuCanal() {
 }
 </script>
 
+<style>
+  @keyframes pulsarBau {
+    0% { transform: scale(1); box-shadow: 0 0 10px rgba(255, 212, 0, 0.5); }
+    50% { transform: scale(1.08); box-shadow: 0 0 22px rgba(255, 212, 0, 0.9); }
+    100% { transform: scale(1); box-shadow: 0 0 10px rgba(255, 212, 0, 0.5); }
+  }
+  #btnBauSurpresa {
+    position: fixed;
+    bottom: 68px;
+    right: 14px;
+    z-index: 90;
+    background: linear-gradient(135deg, #ffd400, #ff8c00);
+    color: #000;
+    border: 2px solid #fff;
+    padding: 10px 14px;
+    border-radius: 99px;
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    animation: pulsarBau 1.8s infinite;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #btnBauSurpresa:disabled {
+    background: #202327;
+    color: #71767b;
+    border-color: #2f3336;
+    animation: none;
+    cursor: default;
+  }
+</style>
+
+<button id="btnBauSurpresa" onclick="abrirBauSurpresa()">🎁 Baú Surpresa</button>
+
+<script>
+let tempoRestanteBau = 0;
+let intervaloBau = null;
+
+async function abrirBauSurpresa() {
+  if (tempoRestanteBau > 0) return;
+
+  window.open("https://" + "shrinki.cc/rDcRR6Q", "_blank");
+
+  const premios = new Array(50, 100, 150, 250, 500);
+  const ganho = premios[Math.floor(Math.random() * premios.length)];
+
+  saldoMoedas += ganho;
+  document.getElementById("moedas").innerText = saldoMoedas;
+
+  if (db) {
+    await db.collection("usuarios").doc(USER_ID).set({
+      moedas: saldoMoedas
+    }, { merge: true });
+  }
+
+  alert("🎉 BAÚ ABERTO! Você ganhou +" + ganho + " VORTEX GOLDS!");
+  iniciarRecargaBau(120);
+}
+
+function iniciarRecargaBau(segundos) {
+  const btn = document.getElementById("btnBauSurpresa");
+  tempoRestanteBau = segundos;
+  btn.disabled = true;
+
+  clearInterval(intervaloBau);
+  intervaloBau = setInterval(() => {
+    tempoRestanteBau--;
+    if (tempoRestanteBau <= 0) {
+      clearInterval(intervaloBau);
+      btn.disabled = false;
+      btn.innerHTML = "🎁 Baú Surpresa";
+    } else {
+      const min = Math.floor(tempoRestanteBau / 60);
+      const seg = String(tempoRestanteBau % 60).padStart(2, "0");
+      btn.innerHTML = "⏳ Baú (" + min + ":" + seg + ")";
+    }
+  }, 1000);
+}
+
+async function aplicarVisualVIP() {
+  if (!db) return;
+  try {
+    const doc = await db.collection("usuarios").doc(USER_ID).get();
+    if (!doc.exists) return;
+    const d = doc.data();
+    const tituloCanal = document.getElementById("canalNome");
+    if (!tituloCanal) return;
+
+    if (d.item_dourado) {
+      tituloCanal.style.color = "#ffd700";
+    }
+    if (d.item_selo && !tituloCanal.innerHTML.includes("✔")) {
+      tituloCanal.innerHTML += ' <span style="background:#1d9bf0;color:#000;font-size:11px;padding:2px 6px;border-radius:99px;vertical-align:middle;">✔</span>';
+    }
+    if (d.item_moldura) {
+      tituloCanal.style.border = "1px solid #00e676";
+      tituloCanal.style.padding = "4px 10px";
+      tituloCanal.style.borderRadius = "10px";
+    }
+  } catch (e) {}
+}
+
+setInterval(aplicarVisualVIP, 2000);
+</script>
+
+<!-- MÓDULO CENTRAL DE AJUDA -->
+<button id="btnAjuda" onclick="document.getElementById('modalAjuda').style.display='flex'" style="position:fixed; bottom:68px; left:14px; z-index:90; background:#16181c; color:#e7e9ea; border:1px solid #2f3336; padding:9px 13px; border-radius:99px; font-weight:800; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:5px;">
+  ❓ Ajuda
+</button>
+
+<div id="modalAjuda" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center; padding:16px;">
+  <div style="background:#16181c; border:1px solid #2f3336; border-radius:16px; width:100%; max-width:360px; padding:18px; color:#e7e9ea; max-height:80vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2f3336; padding-bottom:10px; margin-bottom:12px;">
+      <strong style="font-size:16px;">❓ Central de Ajuda - VORTEX</strong>
+      <button onclick="document.getElementById('modalAjuda').style.display='none'" style="background:none; border:none; color:#71767b; font-size:20px; cursor:pointer;">✕</button>
+    </div>
+
+    <div style="margin-bottom:12px; border-bottom:1px solid #2f3336; padding-bottom:10px;">
+      <strong style="color:#ffd400; font-size:13px;">🪙 Como ganhar VORTEX GOLDS?</strong>
+      <p style="font-size:12px; color:#71767b; margin-top:4px;">Faça o Check-in diário (+100), abra o Baú Surpresa a cada 2 minutos, resgate o bônus na Loja (+200) ou publique vídeos no app (+50).</p>
+    </div>
+
+    <div style="margin-bottom:12px; border-bottom:1px solid #2f3336; padding-bottom:10px;">
+      <strong style="color:#1d9bf0; font-size:13px;">🛒 Para que servem as moedas?</strong>
+      <p style="font-size:12px; color:#71767b; margin-top:4px;">Na Loja VIP você troca seus Vortex Golds por Selo Verificado, Nome Dourado e Moldura Neon para destacar seu perfil.</p>
+    </div>
+
+    <div>
+      <strong style="color:#00e676; font-size:13px;">🎬 Como postar meu vídeo?</strong>
+      <p style="font-size:12px; color:#71767b; margin-top:4px;">Toque em "+ Postar" no topo, coloque um título e cole o link de qualquer vídeo ou Shorts do YouTube.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MÓDULO COMUNIDADE + PATENTES -->
+<button id="btnComunidade" onclick="abrirFeedComunidade()" style="position:fixed; bottom:110px; left:14px; z-index:90; background:#1d9bf0; color:#fff; border:none; padding:9px 13px; border-radius:99px; font-weight:800; font-size:12px; cursor:pointer; box-shadow:0 4px 12px rgba(29,155,240,0.4);">
+  🔥 Comunidade
+</button>
+
+<div id="modalComunidade" style="display:none; position:fixed; inset:0; background:#000; z-index:9999; overflow-y:auto; padding:16px; color:#fff;">
+  <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2f3336; padding-bottom:12px; margin-bottom:14px;">
+    <div>
+      <h2 style="margin:0; font-size:18px;">🔥 Vídeos da Comunidade</h2>
+      <small style="color:#71767b;">Postados pelos criadores do VORTEX</small>
+    </div>
+    <button onclick="document.getElementById('modalComunidade').style.display='none'" style="background:#2f3336; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer;">Voltar</button>
+  </div>
+  <div id="listaComunidade"></div>
+</div>
+
+<script>
+async function abrirFeedComunidade() {
+  document.getElementById("modalComunidade").style.display = "block";
+  const box = document.getElementById("listaComunidade");
+  box.innerHTML = "<p style='color:#1d9bf0;'>Carregando vídeos da galera...</p>";
+
+  if (!db) return;
+  const snap = await db.collection("videos_vortex").orderBy("criadoEm", "desc").limit(20).get();
+  box.innerHTML = "";
+
+  if (snap.empty) {
+    box.innerHTML = "<p style='color:#71767b;'>Nenhum vídeo postado ainda. Seja o primeiro clicando em + Postar!</p>";
+    return;
+  }
+
+  snap.forEach(doc => {
+    const v = doc.data();
+    const urlEmbed = EMB + v.videoId;
+    box.innerHTML += `
+      <div style="margin-bottom:18px; border-bottom:1px solid #2f3336; padding-bottom:14px;">
+        <iframe width="100%" height="200" src="${urlEmbed}" frameborder="0" allowfullscreen style="border-radius:12px;"></iframe>
+        <strong style="display:block; margin-top:8px; font-size:15px;">${v.titulo}</strong>
+        <small style="color:#ffd400;">Criador: ${v.autorNome}</small>
+      </div>
+    `;
+  });
+}
+</script>
+
+<!-- MÓDULO VORTEX PREMIUM R$ 15,90/MÊS -->
+<button id="btnPremium" onclick="document.getElementById('modalPremium').style.display='flex'" style="position:fixed; bottom:110px; right:14px; z-index:90; background:linear-gradient(135deg, #f59e0b, #d97706); color:#000; border:1px solid #fff; padding:9px 13px; border-radius:99px; font-weight:900; font-size:12px; cursor:pointer; box-shadow:0 4px 12px rgba(245,158,11,0.4);">
+  👑 Premium
+</button>
+
+<div id="modalPremium" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:9999; justify-content:center; align-items:center; padding:16px;">
+  <div style="background:#16181c; border:2px solid #f59e0b; border-radius:18px; width:100%; max-width:360px; padding:20px; color:#fff; text-align:center;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span style="background:#f59e0b; color:#000; font-size:11px; font-weight:900; padding:3px 8px; border-radius:99px;">OFERTA VIP</span>
+      <button onclick="document.getElementById('modalPremium').style.display='none'" style="background:none; border:none; color:#71767b; font-size:20px; cursor:pointer;">✕</button>
+    </div>
+
+    <h2 style="font-size:20px; margin-bottom:4px;">👑 VORTEX PREMIUM</h2>
+    <div style="font-size:26px; font-weight:900; color:#ffd400; margin:8px 0;">R$ 15,90 <small style="font-size:13px; color:#71767b;">/mês</small></div>
+
+    <div style="text-align:left; background:#000; border:1px solid #2f3336; border-radius:12px; padding:12px; margin:12px 0; font-size:13px; line-height:1.6;">
+      <div>✅ <b>Selo Coroa Premium</b> no perfil</div>
+      <div>✅ <b>+1.000 VORTEX GOLDS</b> todo mês</div>
+      <div>✅ <b>Vídeos em destaque</b> na Comunidade</div>
+      <div>✅ <b>Suporte prioritário</b> direto com o dono</div>
+    </div>
+
+    <button onclick="copiarPixPremium()" style="width:100%; background:#00e676; color:#000; border:none; padding:12px; border-radius:12px; font-weight:900; font-size:14px; cursor:pointer; margin-bottom:8px;">
+      📋 Copiar Chave Pix (R$ 15,90)
+    </button>
+
+    <small style="color:#71767b; display:block; font-size:11px;">Após pagar o Pix, envie o comprovante para ativar seu acesso VIP na hora.</small>
+  </div>
+</div>
+
+<script>
+function copiarPixPremium() {
+  const chavePix = "41ee4956-d666-4c11-9202-5f6b26a2a5d9";
+  navigator.clipboard.writeText(chavePix).then(() => {
+    alert("✅ Chave Pix copiada! Valor: R$ 15,90. Faça o pagamento no seu banco e envie o comprovante!");
+  }).catch(() => {
+    alert("Chave Pix: " + chavePix + " (Valor: R$ 15,90)");
+  });
+}
+</script>
+
+<!-- MÓDULO CONVIDE E GANHE -->
+<button id="btnIndicar" onclick="document.getElementById('modalIndicar').style.display='flex'" style="position:fixed; bottom:152px; right:14px; z-index:90; background:#00e676; color:#000; border:1px solid #fff; padding:8px 13px; border-radius:99px; font-weight:900; font-size:12px; cursor:pointer; box-shadow:0 4px 12px rgba(0,230,118,0.4);">
+  🚀 Indicar
+</button>
+
+<div id="modalIndicar" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:9999; justify-content:center; align-items:center; padding:16px;">
+  <div style="background:#16181c; border:1px solid #00e676; border-radius:18px; width:100%; max-width:360px; padding:20px; color:#fff; text-align:center;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="font-size:16px;">🚀 Convide e Ganhe Moedas</strong>
+      <button onclick="document.getElementById('modalIndicar').style.display='none'" style="background:none; border:none; color:#71767b; font-size:20px; cursor:pointer;">✕</button>
+    </div>
+
+    <p style="font-size:13px; color:#e7e9ea; margin:10px 0; line-height:1.4;">
+      Compartilhe o <b>VORTEX VIDEOS</b> com seus amigos e ganhe <b style="color:#ffd400;">+300 VORTEX GOLDS</b> na hora para gastar na Loja VIP!
+    </p>
+
+    <button onclick="compartilharVortex()" style="width:100%; background:#1d9bf0; color:#fff; border:none; padding:12px; border-radius:12px; font-weight:900; font-size:14px; cursor:pointer; margin-top:8px;">
+      📲 Copiar Link e Ganhar +300 🪙
+    </button>
+  </div>
+</div>
+
+<script>
+let jaIndicouHoje = false;
+
+async function compartilharVortex() {
+  const linkApp = "https://" + "demeuguia973-oss.github.io/YOUTXIS/";
+  const texto = "🔥 Olha esse app novo de vídeos que dá prêmios e moedas VIP: " + linkApp;
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(texto).catch(() => {});
+  }
+
+  if (!jaIndicouHoje) {
+    jaIndicouHoje = true;
+    saldoMoedas += 300;
+    document.getElementById("moedas").innerText = saldoMoedas;
+    if (db) {
+      await db.collection("usuarios").doc(USER_ID).set({ moedas: saldoMoedas }, { merge: true });
+    }
+    alert("✅ Link copiado! Você ganhou +300 VORTEX GOLDS! Agora cole nos seus grupos de WhatsApp!");
+  } else {
+    alert("✅ Link copiado! Cole nos seus grupos para chamar mais gente!");
+  }
+  document.getElementById("modalIndicar").style.display = "none";
+}
+</script>
+
 </body>
 </html>
