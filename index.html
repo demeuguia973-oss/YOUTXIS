@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>YOUTXIS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Roboto,Arial,sans-serif}
+body{background:#0f0f0f;color:#fff;padding-bottom:60px}
+header{position:sticky;top:0;z-index:20;background:#0f0f0f;padding:10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #272727}
+.ic{background:#ff0000;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:900}
+.sbox{flex:1;display:flex;background:#181818;border:1px solid #303030;border-radius:99px;overflow:hidden}
+.sbox input{flex:1;background:none;border:none;color:#fff;padding:8px 12px;font-size:14px;outline:none;min-width:0}
+.sbox button{background:#272727;border:none;color:#fff;padding:0 12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px}
+.chip{padding:6px 12px;border-radius:8px;border:none;background:#272727;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+.chip.on{background:#fff;color:#000}
+.pbox{display:none;border-bottom:1px solid #272727}
+.pbox.on{display:block}
+.vwrap{width:100%;aspect-ratio:16/9;background:#000}
+.vwrap iframe{width:100%;height:100%;border:none}
+.vwrap.rot{position:fixed;inset:0;z-index:99;width:100vh;height:100vw;transform:rotate(90deg) translateY(-100%);transform-origin:top left}
+#sairRot{position:fixed;top:12px;right:12px;z-index:100;background:rgba(0,0,0,.8);color:#fff;border:1px solid #fff;padding:8px 12px;border-radius:99px;font-weight:800;font-size:12px;display:none}
+#sairRot.on{display:block}
+.pdet{padding:12px}
+.acts{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
+.pill{background:#272727;border:none;color:#fff;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.on{background:#fff;color:#000}
+.csec{background:#181818;border-radius:12px;padding:10px;margin-top:6px}
+.crow{display:flex;gap:6px;margin:8px 0}
+.crow input{flex:1;padding:8px 12px;border-radius:99px;border:1px solid #333;background:#0f0f0f;color:#fff;font-size:12px}
+.crow button{padding:8px 14px;border-radius:99px;border:none;background:#ff0000;color:#fff;font-weight:800}
+.citem{background:#222;padding:7px 10px;border-radius:8px;font-size:12px;margin-top:5px}
+.card{margin-bottom:16px;cursor:pointer}
+.tbox{position:relative;width:100%;aspect-ratio:16/9;background:#1a1a1a}
+.tbox img{width:100%;height:100%;object-fit:cover;display:block}
+.dur{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.85);padding:2px 5px;border-radius:4px;font-size:11px;font-weight:700}
+.meta{display:flex;gap:10px;padding:10px}
+.av{width:36px;height:36px;border-radius:50%;background:#ff0000;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
+.sview{display:none;flex-direction:column;gap:12px;padding:10px}
+.sview.on{display:flex}
+.scard{width:100%;aspect-ratio:9/16;max-height:74vh;border-radius:14px;overflow:hidden;background:#000}
+.scard iframe{width:100%;height:100%;border:none}
+nav{position:fixed;bottom:0;left:0;right:0;height:54px;background:#0f0f0f;border-top:1px solid #272727;display:flex;justify-content:space-around;align-items:center;z-index:20}
+.nbtn{background:none;border:none;color:#aaa;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center}
+.nbtn.on{color:#fff}
+</style>
+</head>
+<body>
+
+<button id="sairRot" onclick="sairDeitado()">✕ Sair</button>
+
+<header>
+  <span class="ic">▶</span><b onclick="irTab('ini')">YOUTXIS</b>
+  <div class="sbox"><input id="q" placeholder="Pesquisar..."><button onclick="pesquisar()">🔍</button></div>
+</header>
+
+<div class="chips" id="chips">
+  <button class="chip on" onclick="tema('Brasil em alta',this)">Tudo</button>
+  <button class="chip" onclick="tema('Eletrofunk Goias',this)">Eletrofunk</button>
+  <button class="chip" onclick="tema('Free Fire highlights',this)">Games</button>
+  <button class="chip" onclick="tema('Musicas mais tocadas',this)">Música</button>
+</div>
+
+<div class="pbox" id="pbox">
+  <div class="vwrap" id="vwrap"></div>
+  <div class="pdet">
+    <div id="ptit" style="font-size:15px;font-weight:700"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0">
+      <span id="pcan" style="font-size:13px;color:#aaa;font-weight:700"></span>
+      <button class="pill" id="bSub" style="background:#fff;color:#000" onclick="inscrever()">Inscrever-se</button>
+    </div>
+    <div class="acts">
+      <button class="pill" id="bLike" onclick="curtir()">👍 <span id="lcnt">1,4 mil</span></button>
+      <button class="pill" onclick="deitar()">⛶ Deitar Vídeo</button>
+      <button class="pill" onclick="fechar()">✕ Fechar</button>
+    </div>
+    <div class="csec">
+      <b style="font-size:12px">Comentários (<span id="ccnt">0</span>)</b>
+      <div class="crow"><input id="cin" placeholder="Comente..."><button onclick="comentar()">Enviar</button></div>
+      <div id="clist"></div>
+    </div>
+  </div>
+</div>
+
+<div id="feed"></div>
+<div class="sview" id="sview"></div>
+
+<nav>
+  <button class="nbtn on" id="n-ini" onclick="irTab('ini')">🏠<span>Início</span></button>
+  <button class="nbtn" id="n-sho" onclick="irTab('sho')">⚡<span>Shorts</span></button>
+  <button class="nbtn" id="n-sub" onclick="irTab('sub')">📺<span>Inscrições</span></button>
+  <button class="nbtn" id="n-voc" onclick="irTab('voc')">📚<span>Você</span></button>
+</nav>
+
+<script>
+const API_KEY = 'AIzaSyDdqjLiMDv-DBMgos28jbJ9t4XIibNA3Hc';
+const dec = a => String.fromCharCode.apply(null, a);
+const EMB = dec([104,116,116,112,115,58,47,47,119,119,119,46,121,111,117,116,117,98,101,46,99,111,109,47,101,109,98,101,100,47]);
+const IMG = dec([104,116,116,112,115,58,47,47,105,46,121,116,105,109,103,46,99,111,109,47,118,105,47]);
+const API = dec([104,116,116,112,115,58,47,47,119,119,119,46,103,111,111,103,108,101,97,112,105,115,46,99,111,109,47,121,111,117,116,117,98,101,47,118,51,47,115,101,97,114,99,104]);
+
+let atual=null,subs=new Array(),hist=new Array(),likes={},coms={},lista=new Array();
+
+function mkF(s){const f=document.createElement('iframe');f.src=s;f.allow='autoplay;encrypted-media;fullscreen';f.setAttribute('allowfullscreen','');return f;}
+
+function render(arr){
+  const fd=document.getElementById('feed');fd.innerHTML='';
+  if(!arr.length){fd.innerHTML='<p style="text-align:center;color:#888;padding:30px">Nenhum vídeo aqui.</p>';return;}
+  arr.forEach(v=>{
+    const card=document.createElement('div');card.className='card';card.onclick=()=>abrir(v);
+    const tb=document.createElement('div');tb.className='tbox';
+    const im=document.createElement('img');im.src=IMG+v.id+'/hqdefault.jpg';
+    const du=document.createElement('span');du.className='dur';du.textContent='HD';
+    tb.append(im,du);
+    const mt=document.createElement('div');mt.className='meta';
+    const av=document.createElement('div');av.className='av';av.textContent=v.c[0];
+    const inf=document.createElement('div');
+    inf.innerHTML=`<div style="font-size:15px;font-weight:600;margin-bottom:3px">${v.t}</div><div style="font-size:12px;color:#aaa">${v.c} • YOUTXIS</div>`;
+    mt.append(av,inf);card.append(tb,mt);fd.appendChild(card);
+  });
+}
+
+async function buscar(q){
+  const fd=document.getElementById('feed');fd.innerHTML='<p style="text-align:center;color:#aaa;padding:30px">Carregando...</p>';
+  try{
+    const r=await fetch(API+'?part=snippet&maxResults=15&q='+encodeURIComponent(q)+'&type=video&key='+API_KEY);
+    const d=await r.json();
+    if(d.items){lista=d.items.map(i=>({id:i.id.videoId,t:i.snippet.title,c:i.snippet.channelTitle}));render(lista);}
+    else fd.innerHTML='<p style="text-align:center;color:red;padding:30px">Erro API: '+(d.error?d.error.message:'Chave inválida')+'</p>';
+  }catch(e){fd.innerHTML='<p style="text-align:center;color:red;padding:30px">Sem conexão.</p>';}
+}
+
+function abrir(v){
+  atual=v;const w=document.getElementById('vwrap');w.innerHTML='';w.appendChild(mkF(EMB+v.id+'?autoplay=1&rel=0'));
+  document.getElementById('ptit').textContent=v.t;document.getElementById('pcan').textContent=v.c;
+  const ja=subs.includes(v.c),bs=document.getElementById('bSub');
+  bs.textContent=ja?'Inscrito ✓':'Inscrever-se';bs.classList.toggle('on',ja);
+  updL();updC();document.getElementById('pbox').classList.add('on');window.scrollTo({top:0,behavior:'smooth'});
+  hist=new Array(v).concat(hist.filter(x=>x.id!==v.id)).slice(0,20);
+}
+
+async function deitar(){
+  const w=document.getElementById('vwrap');
+  try{if(!document.fullscreenElement){await w.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{});return;}}catch(e){}
+  w.classList.add('rot');document.getElementById('sairRot').classList.add('on');
+}
+function sairDeitado(){document.getElementById('vwrap').classList.remove('rot');document.getElementById('sairRot').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
+function fechar(){sairDeitado();document.getElementById('vwrap').innerHTML='';document.getElementById('pbox').classList.remove('on');}
+function curtir(){if(!atual)return;const o=likes[atual.id]||{n:1420,on:false};o.on=!o.on;o.n+=o.on?1:-1;likes[atual.id]=o;updL();}
+function updL(){const o=likes[atual.id]||{n:1420,on:false};document.getElementById('lcnt').textContent=o.n.toLocaleString('pt-BR');document.getElementById('bLike').classList.toggle('on',o.on);}
+function comentar(){if(!atual)return;const i=document.getElementById('cin'),t=i.value.trim();if(!t)return;const l=coms[atual.id]||new Array();l.unshift(t);coms[atual.id]=l;i.value='';updC();}
+function updC(){const l=coms[atual.id]||new Array();document.getElementById('ccnt').textContent=l.length;const b=document.getElementById('clist');b.innerHTML='';l.forEach(t=>{const d=document.createElement('div');d.className='citem';d.textContent='@Usuario • '+t;b.appendChild(d);});}
+function inscrever(){if(!atual)return;subs=subs.includes(atual.c)?subs.filter(x=>x!==atual.c):subs.concat(new Array(atual.c));abrir(atual);}
+function pesquisar(){const q=document.getElementById('q').value.trim();if(q)buscar(q);}
+function tema(q,el){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');buscar(q);}
+function irTab(t){
+document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('on'));document.getElementById('n-'+t).classList.add('on');
+const fd=document.getElementById('feed'),sv=document.getElementById('sview'),ch=document.getElementById('chips');
+if(t==='sho'){fechar();fd.style.display='none';ch.style.display='none';sv.classList.add('on');sv.innerHTML='';lista.slice(0,5).forEach(v=>{const d=document.createElement('div');d.className='scard';d.appendChild(mkF(EMB+v.id+'?rel=0'));sv.appendChild(d);});}
+else{sv.classList.remove('on');fd.style.display='block';ch.style.display='flex';if(t==='ini')render(lista);if(t==='sub')render(lista.filter(v=>subs.includes(v.c)));if(t==='voc')render(hist);}
+}
+buscar('Brasil em alta');
+</script>
+</body>
+</html>
