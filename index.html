@@ -346,21 +346,24 @@ window.open("https://" + "shrinki.cc/rDcRR6Q", "_blank");
 }
 
 async function comprarItem(item, preco) {
-  const user = firebase.auth().currentUser;
-  if (!user) return alert("Entre na sua conta primeiro!");
-  if (saldoMoedas < preco) return alert("Saldo insuficiente! Você precisa de " + preco + " VORTEX GOLDS.");
+  if (saldoMoedas < preco) {
+    return alert("Saldo insuficiente! Você precisa de " + preco + " VORTEX GOLDS.");
+  }
 
   saldoMoedas -= preco;
   document.getElementById("moedas").innerText = saldoMoedas;
 
-  await db.collection("usuarios").doc(user.uid).update({
-    moedas: saldoMoedas,
-    [`item_${item}`]: true
-  });
+  if (db) {
+    await db.collection("usuarios").doc(USER_ID).set({
+      moedas: saldoMoedas,
+      ["item_" + item]: true
+    }, { merge: true });
+  }
 
   alert("Item desbloqueado com sucesso!");
   fecharLoja();
 }
+
 function abrirPostar() { document.getElementById("modalPostar").style.display = "flex"; }
 function fecharPostar() { document.getElementById("modalPostar").style.display = "none"; }
 function fecharCanal() { document.getElementById("modalCanal").style.display = "none"; }
@@ -372,34 +375,37 @@ function pegarIdYoutube(url) {
 }
 
 async function publicarVideo() {
-  const user = firebase.auth().currentUser;
-  if (!user) return alert("Entre na sua conta primeiro!");
-
   const titulo = document.getElementById("tituloVideo").value.trim();
   const link = document.getElementById("linkVideo").value.trim();
   const videoId = pegarIdYoutube(link);
 
-  if (!titulo || !videoId) return alert("Digite um título e cole um link válido do YouTube ou Shorts!");
+  if (!titulo || !videoId) {
+    return alert("Digite um título e cole um link válido do YouTube ou Shorts!");
+  }
 
-  const nomeAutor = user.displayName || user.email.split("@")[0];
+  const nomeAutor = "Rhuan Salim";
 
-  await db.collection("videos_vortex").add({
-    titulo: titulo,
-    videoId: videoId,
-    autorId: user.uid,
-    autorNome: nomeAutor,
-    criadoEm: Date.now()
-  });
+  if (db) {
+    await db.collection("videos_vortex").add({
+      titulo: titulo,
+      videoId: videoId,
+      autorId: USER_ID,
+      autorNome: nomeAutor,
+      criadoEm: Date.now()
+    });
 
-  saldoMoedas += 50;
-  document.getElementById("moedas").innerText = saldoMoedas;
-  await db.collection("usuarios").doc(user.uid).update({ moedas: saldoMoedas });
+    saldoMoedas += 50;
+    document.getElementById("moedas").innerText = saldoMoedas;
+    await db.collection("usuarios").doc(USER_ID).set({
+      moedas: saldoMoedas
+    }, { merge: true });
+  }
 
   document.getElementById("tituloVideo").value = "";
   document.getElementById("linkVideo").value = "";
   fecharPostar();
   alert("Vídeo publicado no seu canal! Você ganhou +50 VORTEX GOLDS!");
-  abrirCanal(user.uid, nomeAutor);
+  abrirCanal(USER_ID, nomeAutor);
 }
 
 async function abrirCanal(uid, nome) {
@@ -408,6 +414,7 @@ async function abrirCanal(uid, nome) {
   const lista = document.getElementById("listaVideosCanal");
   lista.innerHTML = "<p style='color:#71767b;'>Carregando vídeos...</p>";
 
+  if (!db) return;
   const snap = await db.collection("videos_vortex").where("autorId", "==", uid).get();
   document.getElementById("canalQtd").innerText = snap.size + " vídeo(s) publicado(s)";
   lista.innerHTML = "";
@@ -419,7 +426,7 @@ async function abrirCanal(uid, nome) {
 
   snap.forEach(doc => {
     const v = doc.data();
-    const urlEmbed = "https://www.youtube.com/embed/" + v.videoId;
+    const urlEmbed = EMB + v.videoId;
     lista.innerHTML += `
       <div style="margin-bottom:18px; border-bottom:1px solid #222; padding-bottom:12px;">
         <iframe width="100%" height="200" src="${urlEmbed}" frameborder="0" allowfullscreen style="border-radius:10px;"></iframe>
@@ -429,14 +436,11 @@ async function abrirCanal(uid, nome) {
     `;
   });
 }
-function abrirMeuCanal() {
-  const u = (typeof firebase !== "undefined" && firebase.auth) ? firebase.auth().currentUser : null;
-  const uid = u ? u.uid : USER_ID;
-  const nome = u ? (u.displayName || u.email.split("@")[0]) : "Rhuan Salim";
-  abrirCanal(uid, nome);
-}
 
+function abrirMeuCanal() {
+  abrirCanal(USER_ID, "Rhuan Salim");
+}
 </script>
 
 </body>
-  </html>
+</html>
