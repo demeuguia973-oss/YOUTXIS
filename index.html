@@ -279,6 +279,9 @@ buscar('mundo inteiro em alta');
       <strong style="font-size:17px;">🛒 Loja VORTEX GOLDS</strong>
       <button onclick="fecharLoja()" style="background:none; border:none; color:#71767b; font-size:20px; cursor:pointer;">✕</button>
     </div>
+<button onclick="ganharBonusAnuncio()" style="width:100%; background:#00e676; color:#000; border:none; padding:10px; border-radius:10px; font-weight:bold; font-size:14px; margin-bottom:12px; cursor:pointer;">
+  🎁 Ganhar +200 VORTEX GOLDS
+</button>
 
     <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #2f3336;">
       <div><strong>✔ Selo Verificado</strong><br><small style="color:#71767b;">Ícone azul no perfil</small></div>
@@ -304,6 +307,21 @@ function abrirLoja() {
 
 function fecharLoja() {
   document.getElementById("modalLoja").style.display = "none";
+}
+async function ganharBonusAnuncio() {
+  const user = firebase.auth().currentUser;
+  if (!user) return alert("Entre na sua conta primeiro!");
+
+  window.open("https://uplcm.com/4/12493247", "_blank");
+
+  saldoMoedas += 200;
+  document.getElementById("moedas").innerText = saldoMoedas;
+
+  await db.collection("usuarios").doc(user.uid).update({
+    moedas: saldoMoedas
+  });
+
+  alert("Parabéns! Você ganhou +200 VORTEX GOLDS!");
 }
 
 async function comprarItem(item, preco) {
