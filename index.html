@@ -70,28 +70,23 @@ nav{position:fixed;bottom:0;left:0;right:0;height:54px;background:rgba(0,0,0,.92
 </style>
 </head>
 <body>
-
 <div id="toast"></div>
 <button id="sairRot" onclick="sairDeitado()">✕ Sair</button>
-
 <header>
   <div class="logo" onclick="irTab('ini')"><span class="ic">𝕏</span><span>YOUTXIS</span></div>
   <div class="sbox"><input id="q" placeholder="Buscar..."><button onclick="pesquisar()">🔍</button></div>
   <button class="authbtn" id="btnAuth" onclick="gerenciarLogin()">Entrar</button>
 </header>
-
 <div class="chips" id="chips">
   <button class="chip on" onclick="tema('Brasil em alta',this)">Para você</button>
   <button class="chip" onclick="tema('Eletrofunk Goias',this)">Eletrofunk</button>
   <button class="chip" onclick="tema('Free Fire highlights',this)">Games</button>
   <button class="chip" onclick="tema('Musicas mais tocadas',this)">Música</button>
 </div>
-
 <div class="ckbar">
   <div class="ckinfo">🪙 <span id="moedas">0</span> moedas</div>
   <button class="ckbtn" id="btnCheckin" onclick="fazerCheckin()">🎁 Check-in (+50)</button>
 </div>
-
 <div class="pbox" id="pbox">
   <div class="vwrap" id="vwrap"></div>
   <div class="pdet">
@@ -112,61 +107,65 @@ nav{position:fixed;bottom:0;left:0;right:0;height:54px;background:rgba(0,0,0,.92
     </div>
   </div>
 </div>
-
 <div id="feed"></div>
 <div class="sview" id="sview"></div>
-
 <nav>
   <button class="nbtn on" id="n-ini" onclick="irTab('ini')"><span style="font-size:17px">🏠</span><span>Início</span></button>
   <button class="nbtn" id="n-sho" onclick="irTab('sho')"><span style="font-size:17px">⚡</span><span>Clips</span></button>
   <button class="nbtn" id="n-sub" onclick="irTab('sub')"><span style="font-size:17px">👥</span><span>Seguindo</span></button>
   <button class="nbtn" id="n-voc" onclick="irTab('voc')"><span style="font-size:17px">👤</span><span>Perfil</span></button>
 </nav>
-
 <script>
 const dec = a => String.fromCharCode.apply(null, a);
 const FB_BASE = dec([104,116,116,112,115,58,47,47,119,119,119,46,103,115,116,97,116,105,99,46,99,111,109,47,102,105,114,101,98,97,115,101,106,115,47,49,48,46,49,50,46,48,47]);
-
-function loadScript(src) {
-  return new Promise((res, rej) => {
-    const s = document.createElement('script');
-    s.src = src;
-    s.onload = res;
-    s.onerror = rej;
-    document.head.appendChild(s);
-  });
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+function mostrarAviso(texto){const t=document.getElementById('toast');t.textContent=texto;t.style.display='block';setTimeout(()=>{t.style.display='none';},3200);}
+let db=null,auth=null,saldoMoedas=0,currentUserId='usuario_teste',currentUserName='Você';
+async function iniciarFirebase(){
+  try{
+    await loadScript(FB_BASE+'firebase-app-compat.js');
+    await loadScript(FB_BASE+'firebase-auth-compat.js');
+    await loadScript(FB_BASE+'firebase-firestore-compat.js');
+    firebase.initializeApp({
+      apiKey:"AIzaSyB7sicy72HBkT6_4JTXKSwXi58VI6UuhZU",
+      authDomain:"https://firebaseapp.com",
+      projectId:"youtxis",
+document.getElementById('ptit').textContent=v.t;document.getElementById('pcan').textContent='@'+v.c;
+const ja=subs.includes(v.c),bs=document.getElementById('bSub');
+bs.textContent=ja?'Seguindo':'Seguir';bs.classList.toggle('on',ja);
+updL();updC();document.getElementById('pbox').classList.add('on');window.scrollTo({top:0,behavior:'smooth'});
+hist=[v].concat(hist.filter(x=>x.id!==v.id)).slice(0,20);
 }
-
-function mostrarAviso(texto) {
-  const t = document.getElementById('toast');
-  t.textContent = texto;
-  t.style.display = 'block';
-  setTimeout(() => { t.style.display = 'none'; }, 3200);
+async function deitar(){
+const w=document.getElementById('vwrap');
+try{if(!document.fullscreenElement){await w.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{});return;}}catch(e){}
+w.classList.add('rot');document.getElementById('sairRot').classList.add('on');
 }
-
-let db = null;
-let auth = null;
-let saldoMoedas = 0;
-let currentUserId = 'usuario_teste';
-let currentUserName = 'Você';
-
-async function iniciarFirebase() {
-  try {
-    await loadScript(FB_BASE + 'firebase-app-compat.js');
-    await loadScript(FB_BASE + 'firebase-auth-compat.js');
-v.c)));if(t==='voc')render(hist);}
+function sairDeitado(){document.getElementById('vwrap').classList.remove('rot');document.getElementById('sairRot').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
+function fechar(){sairDeitado();document.getElementById('vwrap').innerHTML='';document.getElementById('pbox').classList.remove('on');}
+function curtir(){if(!atual)return;const o=likes[atual.id]||{n:1420,on:false};o.on=!o.on;o.n+=o.on?1:-1;likes[atual.id]=o;updL();}
+function updL(){const o=likes[atual.id]||{n:1420,on:false};document.getElementById('lcnt').textContent=o.n.toLocaleString('pt-BR');document.getElementById('bLike').classList.toggle('on',o.on);}
+function comentar(){if(!atual)return;const i=document.getElementById('cin'),t=i.value.trim();if(!t)return;const l=coms[atual.id]||[];l.unshift(t);coms[atual.id]=l;i.value='';updC();}
+function updC(){const l=coms[atual.id]||[];document.getElementById('ccnt').textContent=l.length;const b=document.getElementById('clist');b.innerHTML='';l.forEach(t=>{const d=document.createElement('div');d.className='citem';d.innerHTML='@'+currentUserName+' • '+t;b.appendChild(d);});}
+function inscrever(){if(!atual)return;subs=subs.includes(atual.c)?subs.filter(x=>x!==atual.c):subs.concat([atual.c]);abrir(atual);}
+function pesquisar(){const q=document.getElementById('q').value.trim();if(q)buscar(q);}
+function tema(q,el){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');buscar(q);}
+function irTab(t){
+document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('on'));document.getElementById('n-'+t).classList.add('on');
+const fd=document.getElementById('feed'),sv=document.getElementById('sview'),ch=document.getElementById('chips');
+if(t==='sho'){fechar();fd.style.display='none';ch.style.display='none';sv.classList.add('on');sv.innerHTML='';lista.slice(0,5).forEach(v=>{const d=document.createElement('div');d.className='scard';d.appendChild(mkF(EMB+v.id+'?rel=0'));sv.appendChild(d);});}
+else{sv.classList.remove('on');fd.style.display='block';ch.style.display='flex';if(t==='ini')render(lista);if(t==='sub')render(lista.filter(v=>subs.includes(v.c)));if(t==='voc')render(hist);}
 }
-
 buscar('Brasil em alta');
-
-// Botão flutuante de Bônus Monetag ligado ao saldo real
-const btnBonus = document.createElement('button');
-btnBonus.innerHTML = '🎁 Ganhar +50 Moedas';
-btnBonus.style.cssText = 'position:fixed;bottom:75px;right:15px;z-index:9999;background:#28a745;color:#fff;border:none;padding:12px 16px;border-radius:50px;font-weight:bold;box-shadow:0 4px 10px rgba(0,0,0,0.4);cursor:pointer;';
-btnBonus.onclick = async function() {
-window.open("https://uplcm.com/4/12488847", "_blank");
-await somarMoedasNoBanco(50, false);
+const btnBonus=document.createElement('button');
+btnBonus.innerHTML='🎁 Ganhar +50 Moedas';
+btnBonus.style.cssText='position:fixed;bottom:75px;right:15px;z-index:9999;background:#28a745;color:#fff;border:none;padding:12px 16px;border-radius:50px;font-weight:bold;box-shadow:0 4px 10px rgba(0,0,0,0.4);cursor:pointer;';
+btnBonus.onclick=async function(){
+window.open("https://uplcm.com/4/12488847","_blank");
+await somarMoedasNoBanco(50,false);
 mostrarAviso("🎉 Parabéns! +50 moedas adicionadas ao seu saldo!");
 };
 document.body.appendChild(btnBonus);
-
+</script>
+</body>
+</html>
