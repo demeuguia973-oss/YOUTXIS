@@ -1,1 +1,15 @@
-
+{
+  "name": "VORTEX VIDEOS",
+  "short_name": "VORTEX",
+  "start_url": "/YOUTXIS/index.html",
+  "display": "standalone",
+  "background_color": "#f1f2f3",
+  "theme_color": "#fb7299",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
