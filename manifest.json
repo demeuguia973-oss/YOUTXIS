@@ -1,13 +1,16 @@
 {
   "name": "VORTEX VIDEOS",
   "short_name": "VORTEX",
-  "start_url": "index.html",
+  "description": "Plataforma de videos curtos e comunidade VORTEX",
+  "start_url": "/YOUTXIS/index.html",
+  "scope": "/YOUTXIS/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f1f2f3",
   "theme_color": "#fb7299",
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "https://githubassets.com",
       "sizes": "512x512",
       "type": "image/png"
     }
