@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.demeuguia973_oss.twa",
+      "sha256_cert_fingerprints": ["B0:3A:EF:A4:57:3E:6E:2A:A7:4C:B8:67:F5:76:21:7B:F8:98:B1:14:7D:2C:A7:72:61:38:52:92:73:77:EC:32"]
+    }
+  }
+]
